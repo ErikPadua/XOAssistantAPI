@@ -1,0 +1,10 @@
+.git
+.gitignore
+.idea
+*.iml
+.mvn
+mvnw
+mvnw.cmd
+src
+target/*
+!target/*.jar

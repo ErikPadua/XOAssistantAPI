@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: XOAssistantAPI
+server:
+  port: 8080
+ai:
+  llamafile:
+    base-url: http://llamafile-service:8081
