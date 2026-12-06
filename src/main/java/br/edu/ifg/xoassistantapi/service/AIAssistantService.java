@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +27,14 @@ public class AIAssistantService {
             String systemPrompt = """
                 Você é um especialista em jogo da velha.
                 Analise o estado atual do tabuleiro e recomende uma jogada.
+
+                A jogada recomendada deve ser exatamente uma das casas livres
+                listadas no estado da partida. Nunca recomende uma casa que já
+                contenha "X" ou "O".
+
+                Para raciocinar sobre linhas, colunas e diagonais, use as listas
+                de casas já ocupadas por X e por O informadas no estado da
+                partida, em vez de tentar ler a matriz do tabuleiro diretamente.
 
                 Retorne exclusivamente um JSON no seguinte formato:
 
@@ -42,12 +51,22 @@ public class AIAssistantService {
                 """;
 
             String gameStateJson = objectMapper.writeValueAsString(gameStateDTO);
+            Character[][] board = gameStateDTO.board();
+            String casasX = listarCasas(board, 'X');
+            String casasO = listarCasas(board, 'O');
+            String casasLivres = listarCasas(board, null);
 
             String userPrompt = """
                 Estado atual da partida:
 
                 %s
-                """.formatted(gameStateJson);
+
+                Casas já ocupadas por X: %s
+                Casas já ocupadas por O: %s
+
+                Casas livres (linha,coluna) — recomende exatamente uma destas:
+                %s
+                """.formatted(gameStateJson, casasX, casasO, casasLivres);
 
             AIRequestDTO request = new AIRequestDTO(
                     List.of(
@@ -73,6 +92,24 @@ public class AIAssistantService {
                     e
             );
         }
+    }
+
+    private String listarCasas(Character[][] board, Character simbolo) {
+
+        StringBuilder casas = new StringBuilder();
+
+        for (int row = 0; row < board.length; row++) {
+            for (int column = 0; column < board[row].length; column++) {
+                if (Objects.equals(board[row][column], simbolo)) {
+                    if (!casas.isEmpty()) {
+                        casas.append(", ");
+                    }
+                    casas.append("(").append(row).append(",").append(column).append(")");
+                }
+            }
+        }
+
+        return casas.isEmpty() ? "nenhuma" : casas.toString();
     }
 
     private String extractAIContent(AIResponseDTO response) {
