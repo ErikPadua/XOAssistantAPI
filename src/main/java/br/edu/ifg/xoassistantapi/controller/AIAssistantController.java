@@ -6,10 +6,7 @@ import br.edu.ifg.xoassistantapi.dto.response.RecommendedMoveDTO;
 import br.edu.ifg.xoassistantapi.service.AIAssistantService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/assistant")
@@ -18,7 +15,7 @@ public class AIAssistantController {
 
     private final AIAssistantService aiAssistantService;
 
-    @GetMapping("/next-move")
+    @PostMapping("/next-move")
     public ResponseEntity<RecommendedMoveDTO> suggestNextMove(@RequestBody GameStateDTO gameStateDTO) {
 
         return ResponseEntity.ok(aiAssistantService.suggestNextMove(gameStateDTO));
