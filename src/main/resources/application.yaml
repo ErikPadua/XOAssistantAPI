@@ -5,4 +5,4 @@ server:
   port: 8080
 ai:
   llamafile:
-    base-url: http://llamafile-service:8081
+    base-url: http://llamafile-service:8080
