@@ -5,4 +5,7 @@ server:
   port: 8080
 ai:
   llamafile:
-    base-url: http://llamafile-service:8080
+    base-url: http://llamafile-service:8081
+logging:
+  level:
+    org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE
